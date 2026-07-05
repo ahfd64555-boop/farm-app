@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>التقارير والإحصائيات</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; padding: 40px; }
+        .nav { background-color: #333; padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: center; }
+        .nav a { color: white; text-decoration: none; margin: 0 20px; font-weight: bold; font-size: 20px; }
+        .container { max-width: 900px; margin: auto; background-color: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 18px; }
+        th, td { border: 1px solid #ddd; padding: 18px; text-align: center; }
+        th { background-color: #f8f9fa; color: #555; }
+        .btn-action { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <a href="farm.html">🏠 البيع</a>
+        <a href="stock.html">📦 المخزون</a>
+        <a href="report.html">📊 التقارير</a>
+    </div>
+
+    <div class="container">
+        <h2>سجل المبيعات الكامل</h2>
+        <table id="tbl"></table>
+        <h2 id="tot"></h2>
+        
+        <button class="btn-action" style="background:#28a745; color:white;" onclick="exp()">تصدير إلى إكسل</button>
+        <button class="btn-action" style="background:red; color:white;" onclick="clearSystem()">تصفير النظام بالكامل</button>
+    </div>
+
+    <script>
+        let sales = JSON.parse(localStorage.getItem('farmSales') || "[]");
+        let table = document.getElementById('tbl');
+        let totalDisplay = document.getElementById('tot');
+        
+        let html = `<tr>
+            <th>التاريخ</th><th>المنتج</th><th>الكمية</th>
+            <th>المكان</th><th>الدفع</th><th>السعر</th><th>حذف</th>
+        </tr>`;
+        
+        let totalSum = 0;
+
+        sales.forEach((x, idx) => {
+            html += `<tr>
+                <td>${x.date}</td><td>${x.item}</td><td>${x.qty}</td>
+                <td>${x.loc}</td><td>${x.pay}</td><td>${x.total}</td>
+                <td><button onclick="del(${idx})" style="background:red; color:white; border:none; padding:5px 10px; cursor:pointer;">X</button></td>
+            </tr>`;
+            totalSum += x.total;
+        });
+
+        table.innerHTML = html;
+        totalDisplay.innerText = "الإجمالي: " + totalSum + " ريال";
+
+        function del(idx) {
+            if (confirm("هل أنت متأكد من حذف هذه العملية؟")) {
+                sales.splice(idx, 1);
+                localStorage.setItem('farmSales', JSON.stringify(sales));
+                location.reload();
+            }
+        }
+
+        function clearSystem() {
+            if (confirm("تحذير: سيتم مسح كافة البيانات من النظام، هل أنت متأكد؟")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function exp() {
+            let blob = new Blob([table.outerHTML], { type: 'application/vnd.ms-excel' });
+            let a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Report.xls';
+            a.click();
+        }
+    </script>
+</body>
+</html>

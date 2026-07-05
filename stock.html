@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة المخزون</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; padding: 40px; }
+        .nav { background-color: #333; padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: center; }
+        .nav a { color: white; text-decoration: none; margin: 0 20px; font-weight: bold; font-size: 20px; }
+        .container { max-width: 600px; margin: auto; background-color: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+        h2 { text-align: center; color: #333; margin-bottom: 30px; }
+        select, input, button { width: 100%; padding: 18px; margin: 15px 0; border: 2px solid #ddd; border-radius: 12px; font-size: 18px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <a href="farm.html">🏠 البيع</a>
+        <a href="stock.html">📦 المخزون</a>
+        <a href="report.html">📊 التقارير</a>
+    </div>
+
+    <div class="container">
+        <h2>تحديث كمية المخزون</h2>
+        
+        <label>اختر المنتج:</label>
+        <select id="prod">
+            <option value="ليمون">ليمون</option>
+            <option value="لوز">لوز</option>
+            <option value="رطب">رطب</option>
+        </select>
+
+        <label>الكمية الجديدة:</label>
+        <input type="number" id="qnt" placeholder="أدخل الكمية">
+
+        <button onclick="upd()">تحديث المخزون</button>
+    </div>
+
+    <script>
+        function upd() {
+            let product = document.getElementById('prod').value;
+            let quantity = document.getElementById('qnt').value;
+
+            if (quantity === "") {
+                alert("يرجى إدخال كمية صحيحة");
+                return;
+            }
+
+            localStorage.setItem('stock_' + product, quantity);
+            alert("تم تحديث مخزون " + product + " إلى " + quantity);
+        }
+    </script>
+</body>
+</html>

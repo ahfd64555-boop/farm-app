@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 50px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h2 { margin-bottom: 30px; color: #333; }
+        input { width: 100%; padding: 18px; margin: 15px 0; border: 2px solid #eee; border-radius: 12px; font-size: 18px; box-sizing: border-box; }
+        button { width: 100%; padding: 18px; background: #28a745; color: white; border: none; border-radius: 12px; font-size: 18px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>نظام إدارة المزرعة</h2>
+        <input type="password" id="pass" placeholder="أدخل كلمة المرور">
+        <button onclick="check()">دخول النظام</button>
+    </div>
+    <script>
+        function check() {
+            let password = document.getElementById('pass').value;
+            if (password === "1234") {
+                localStorage.setItem('isLoggedIn', 'true');
+                window.location.href = 'farm.html';
+            } else {
+                alert("كلمة المرور خاطئة!");
+            }
+        }
+    </script>
+</body>
+</html>

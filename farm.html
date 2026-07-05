@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل المبيعات</title>
+    <style>
+        /* التنسيق الموسع والمريح للعين */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            padding: 40px;
+            font-size: 18px;
+        }
+
+        .nav {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 18px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 18px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <a href="farm.html">🏠 البيع</a>
+        <a href="stock.html">📦 المخزون</a>
+        <a href="report.html">📊 التقارير</a>
+    </div>
+
+    <div class="container">
+        <h2>تسجيل عملية بيع جديدة</h2>
+
+        <label>المنتج:</label>
+        <select id="item">
+            <option value="ليمون">ليمون</option>
+            <option value="لوز">لوز</option>
+            <option value="رطب">رطب</option>
+        </select>
+
+        <label>الكمية:</label>
+        <input type="number" id="qty" placeholder="أدخل الكمية">
+
+        <label>مكان البيع:</label>
+        <select id="loc">
+            <option value="الشارع">الشارع</option>
+            <option value="الحراج">الحراج</option>
+        </select>
+
+        <label>طريقة الدفع:</label>
+        <select id="pay">
+            <option value="كاش">كاش</option>
+            <option value="تحويل">تحويل</option>
+            <option value="STC">STC Pay</option>
+        </select>
+
+        <button onclick="save()">حفظ عملية البيع</button>
+    </div>
+
+    <script>
+        // التحقق من حالة تسجيل الدخول
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        function save() {
+            // جلب البيانات من المدخلات
+            let itemValue = document.getElementById('item').value;
+            let qtyValue = parseInt(document.getElementById('qty').value);
+            let locValue = document.getElementById('loc').value;
+            let payValue = document.getElementById('pay').value;
+
+            // التحقق من المخزون
+            let currentStock = parseInt(localStorage.getItem('stock_' + itemValue) || 0);
+
+            if (qtyValue > currentStock) {
+                alert("تنبيه: الكمية المطلوبة غير متوفرة! المتوفر حالياً هو: " + currentStock);
+                return;
+            }
+
+            // عملية الخصم
+            localStorage.setItem('stock_' + itemValue, currentStock - qtyValue);
+
+            // حساب السعر
+            let price = (qtyValue >= 2) ? (Math.floor(qtyValue / 2) * 25 + (qtyValue % 2) * 15) : (qtyValue * 15);
+
+            // إنشاء كائن البيع
+            let newSale = {
+                item: itemValue,
+                qty: qtyValue,
+                loc: locValue,
+                pay: payValue,
+                total: price,
+                date: new Date().toLocaleString('ar-SA')
+            };
+
+            // حفظ البيانات في LocalStorage
+            let sales = JSON.parse(localStorage.getItem('farmSales') || "[]");
+            sales.push(newSale);
+            localStorage.setItem('farmSales', JSON.stringify(sales));
+
+            alert("تم الحفظ بنجاح! السعر الإجمالي: " + price + " ريال");
+
+            // تنبيه إذا قرب المخزون يخلص
+            if ((currentStock - qtyValue) <= 5) {
+                alert("تحذير: المخزون من " + itemValue + " قارب على النفاذ!");
+            }
+        }
+    </script>
+</body>
+</html>
